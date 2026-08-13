@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search & Replace Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f2f5;
+            padding: 0;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+            color: white;
+            padding: 24px 40px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            margin: 0;
+        }
+
+        .header .subtitle {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 32px 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 24px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .card-header h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin: 0;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 14px;
+            background: white;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-hint {
+            display: block;
+            margin-top: 6px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-primary:active {
+            background: #1e40af;
+        }
+
+        .btn-success {
+            background: #059669;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #047857;
+            box-shadow: 0 2px 4px rgba(5, 150, 105, 0.2);
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+            box-shadow: 0 2px 4px rgba(220, 38, 38, 0.2);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            border-color: #9ca3af;
+        }
+
+        button:disabled {
+            background: #e5e7eb;
+            color: #9ca3af;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .results-section {
+            margin-top: 30px;
+        }
+
+        .stats {
+            background: #f9fafb;
+            padding: 20px 24px;
+            border-radius: 6px;
+            margin-bottom: 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #6b7280;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1e40af;
+            line-height: 1;
+        }
+
+        .application-group {
+            margin-bottom: 24px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .application-header {
+            background: #f9fafb;
+            color: #1a1a1a;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .application-header:hover {
+            background: #f3f4f6;
+        }
+
+        .application-header h3 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: #1e40af;
+        }
+
+        .file-item {
+            border-bottom: 1px solid #f3f4f6;
+            padding: 20px;
+            background: white;
+        }
+
+        .file-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .file-path {
+            font-weight: 500;
+            color: #374151;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 13px;
+            flex: 1;
+            margin-right: 16px;
+        }
+
+        .match-badge {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .match-item {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            padding: 12px;
+            margin-bottom: 12px;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .match-item:hover {
+            background: #f3f4f6;
+            border-color: #2563eb;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .match-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .match-item-clickable {
+            position: relative;
+        }
+
+        .match-item-clickable::after {
+            content: 'Double-click to open in VS Code';
+            position: absolute;
+            top: 12px;
+            right: 40px;
+            font-size: 11px;
+            color: #9ca3af;
+            opacity: 0;
+            transition: opacity 0.2s;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .match-item-clickable:hover::after {
+            opacity: 1;
+        }
+
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .line-number {
+            color: #6b7280;
+            font-weight: 500;
+            font-size: 12px;
+            font-family: inherit;
+        }
+
+        .match-content {
+            padding: 10px 12px;
+            background: white;
+            border-radius: 4px;
+            overflow-x: auto;
+            border: 1px solid #e5e7eb;
+            line-height: 1.5;
+        }
+
+        .highlight {
+            background: #fef3c7;
+            color: #92400e;
+            font-weight: 600;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 40px;
+            font-size: 15px;
+            color: #6b7280;
+        }
+
+        .loading::before {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #e5e7eb;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 12px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 40px;
+            color: #6b7280;
+            font-size: 15px;
+        }
+
+        .replace-section {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: 6px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .replace-section .card-header {
+            padding: 0 0 16px 0;
+            border-bottom: 1px solid #fbbf24;
+            margin-bottom: 20px;
+        }
+
+        .replace-section h3 {
+            color: #92400e;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .select-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            padding: 16px 20px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            font-size: 14px;
+            max-width: 400px;
+        }
+
+        .notification.success {
+            background: #059669;
+        }
+
+        .notification.error {
+            background: #dc2626;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toggle-icon {
+            font-size: 20px;
+        }
+
+        .collapsed {
+            display: none;
+        }
+
+        /* Pagination Styles */
+        .pagination-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f9fafb;
+            padding: 16px 20px;
+            border-radius: 6px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .pagination-info {
+            font-weight: 500;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .pagination-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            background: white;
+            color: #374151;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            font-weight: 500;
+            min-width: 40px;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+        }
+
+        .page-btn.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        .page-btn:disabled {
+            background: #f9fafb;
+            color: #d1d5db;
+            cursor: not-allowed;
+            border-color: #e5e7eb;
+        }
+
+        .per-page-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .per-page-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .per-page-selector label {
+            font-size: 14px;
+            color: #6b7280;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .per-page-selector select {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 14px;
+            width: auto;
+            background: white;
+        }
+
+        /* Tab Styles */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            color: #6b7280;
+            transition: all 0.2s;
+            margin-bottom: -2px;
+        }
+
+        .tab:hover {
+            color: #374151;
+            background: #f9fafb;
+        }
+
+        .tab.active {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .connection-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 12px;
+        }
+
+        .connection-status.connected {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .connection-status.disconnected {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .connection-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .connection-status.connected .connection-status-dot {
+            background: #10b981;
+        }
+
+        .connection-status.disconnected .connection-status-dot {
+            background: #dc2626;
+        }
+
+        .db-object-type {
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .checkbox-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .checkbox-list .checkbox-group {
+            background: #f9fafb;
+            padding: 10px 14px;
+            border-radius: 4px;
+            border: 1px solid #e5e7eb;
+        }
+
+        input[type="password"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+        }
+
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>SRNAMS Code Search & Replace Tool</h1>
+        <div class="subtitle">Enterprise Repository Management System</div>
+    </div>
+    
+    <div class="container">
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('files')">📁 Code Files</button>
+            <button class="tab" onclick="switchTab('database')">🗄️ Database Objects</button>
+        </div>
+
+        <!-- Code Files Tab Content -->
+        <div id="filesTab" class="tab-content active">
+        <!-- Base Directory Section -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Working Directory Configuration</h2>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="baseDir">Base Directory Path</label>
+                    <div style="display: flex; gap: 12px;">
+                        <input type="text" id="baseDir" placeholder="C:\Workspaces\Git" style="flex: 1;">
+                        <button class="btn-primary" onclick="updateBaseDir()" style="white-space: nowrap;">Update Directory</button>
+                    </div>
+                    <small class="form-hint">Specify the root directory containing your application repositories</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Section -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Search Parameters</h2>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="applications">Target Applications</label>
+                    <select id="applications" multiple size="5">
+                        <option value="all" selected>All Applications</option>
+                    </select>
+                    <small class="form-hint">Hold Ctrl/Cmd to select multiple applications</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="keyword">Search Keyword</label>
+                    <input type="text" id="keyword" placeholder="Enter search term...">
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="caseSensitive">
+                    <label for="caseSensitive">Case Sensitive Search</label>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="performSearch()">Execute Search</button>
+                    <button class="btn-secondary" onclick="clearResults()">Clear Results</button>
+                    <button class="btn-secondary" id="exportBtn" style="display: none;" onclick="showExportOptions()">📥 Export Results</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Replace Section (hidden until search results) -->
+        <div id="replaceSection" class="replace-section" style="display: none;">
+            <div class="card-header">
+                <h3>Batch Replacement Configuration</h3>
+            </div>
+            <div class="form-group">
+                <label for="replaceKeyword">Replacement Text</label>
+                <input type="text" id="replaceKeyword" placeholder="Enter replacement text...">
+            </div>
+            <div class="select-actions">
+                <button class="btn-secondary" onclick="selectAll()">Select All</button>
+                <button class="btn-secondary" onclick="deselectAll()">Deselect All</button>
+            </div>
+            <div class="button-group">
+                <button class="btn-success" onclick="performReplace()">Execute Replacement</button>
+            </div>
+        </div>
+
+        <!-- Export Options Modal -->
+        <div id="exportModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center;">
+            <div style="background: white; padding: 30px; border-radius: 8px; max-width: 500px; width: 90%;">
+                <h3 style="margin-top: 0; color: #1e40af;">Export Search Results</h3>
+                <p style="color: #6b7280; margin-bottom: 20px;">Choose export format:</p>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="exportResults('csv')">📊 Export as CSV</button>
+                    <button class="btn-primary" onclick="exportResults('json')">📄 Export as JSON</button>
+                    <button class="btn-secondary" onclick="closeExportModal()">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="results-section" style="display: none;">
+            <div id="stats" class="stats"></div>
+            <div id="results"></div>
+        </div>
+        </div>
+        <!-- End Code Files Tab -->
+
+        <!-- Database Tab Content -->
+        <div id="databaseTab" class="tab-content">
+            <!-- Database Connection Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Database Connection</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="dbServer">Server Name</label>
+                        <input type="text" id="dbServer" placeholder="localhost or SERVER\INSTANCE">
+                        <small class="form-hint">Enter your SQL Server instance name</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dbName">Database Name</label>
+                        <input type="text" id="dbName" placeholder="MyDatabase">
+                        <small class="form-hint">The database you want to search</small>
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="useWindowsAuth" onchange="toggleAuthFields()" checked>
+                        <label for="useWindowsAuth">Use Windows Authentication</label>
+                    </div>
+
+                    <div id="sqlAuthFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="dbUsername">Username</label>
+                            <input type="text" id="dbUsername" placeholder="sa">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dbPassword">Password</label>
+                            <input type="password" id="dbPassword" placeholder="Enter password">
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="testDatabaseConnection()">Test Connection</button>
+                        <button class="btn-secondary" onclick="clearDbConnection()">Clear</button>
+                    </div>
+
+                    <div id="dbConnectionStatus" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Database Search Section -->
+            <div class="card" id="dbSearchSection" style="display: none;">
+                <div class="card-header">
+                    <h2>Search Database Objects</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="dbKeyword">Search Keyword</label>
+                        <input type="text" id="dbKeyword" placeholder="Enter search term...">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Object Types to Search</label>
+                        <div class="checkbox-list">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="searchAllObjects" checked onchange="toggleAllDbObjects()">
+                                <label for="searchAllObjects">All Objects</label>
+                            </div>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="searchStoredProcs" class="db-object-checkbox">
+                                <label for="searchStoredProcs">Stored Procedures</label>
+                            </div>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="searchViews" class="db-object-checkbox">
+                                <label for="searchViews">Views</label>
+                            </div>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="searchFunctions" class="db-object-checkbox">
+                                <label for="searchFunctions">Functions</label>
+                            </div>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="searchTriggers" class="db-object-checkbox">
+                                <label for="searchTriggers">Triggers</label>
+                            </div>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="searchTableColumns" class="db-object-checkbox">
+                                <label for="searchTableColumns">Table/Column Names</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="dbCaseSensitive">
+                        <label for="dbCaseSensitive">Case Sensitive Search</label>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="performDatabaseSearch()">Search Database</button>
+                        <button class="btn-secondary" onclick="clearDbResults()">Clear Results</button>
+                        <button class="btn-secondary" id="exportDbBtn" style="display: none;" onclick="showDbExportOptions()">📥 Export Results</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Database Replace Section -->
+            <div id="dbReplaceSection" class="replace-section" style="display: none;">
+                <div class="card-header">
+                    <h3>⚠️ Database Replacement Configuration</h3>
+                </div>
+                <div class="form-group">
+                    <label for="dbReplaceKeyword">Replacement Text</label>
+                    <input type="text" id="dbReplaceKeyword" placeholder="Enter replacement text...">
+                    <small class="form-hint" style="color: #dc2626;">Warning: This will modify database objects! Always backup first.</small>
+                </div>
+                <div class="select-actions">
+                    <button class="btn-secondary" onclick="selectAllDb()">Select All</button>
+                    <button class="btn-secondary" onclick="deselectAllDb()">Deselect All</button>
+                </div>
+                <div class="button-group">
+                    <button class="btn-danger" onclick="performDatabaseReplace()">⚠️ Replace in Database</button>
+                </div>
+            </div>
+
+            <!-- Database Export Options Modal -->
+            <div id="dbExportModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center;">
+                <div style="background: white; padding: 30px; border-radius: 8px; max-width: 500px; width: 90%;">
+                    <h3 style="margin-top: 0; color: #1e40af;">Export Database Search Results</h3>
+                    <p style="color: #6b7280; margin-bottom: 20px;">Choose export format:</p>
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="exportDbResults('csv')">📊 Export as CSV</button>
+                        <button class="btn-primary" onclick="exportDbResults('json')">📄 Export as JSON</button>
+                        <button class="btn-secondary" onclick="closeDbExportModal()">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Database Results Section -->
+            <div id="dbResultsSection" class="results-section" style="display: none;">
+                <div id="dbStats" class="stats"></div>
+                <div id="dbResults"></div>
+            </div>
+        </div>
+        <!-- End Database Tab -->
+    </div>
+
+    <script>
+        let searchResults = [];
+        let currentKeyword = '';
+        let caseSensitive = false;
+        let currentPage = 1;
+        let itemsPerPage = 10; // Files per page - Default 10
+        let dbSearchResults = {};
+        let dbCurrentKeyword = '';
+        let dbCaseSensitive = false;
+        let isDbConnected = false;
+
+        // Load applications on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadApplications();
+            loadDbSettings();
+        });
+
+        async function loadApplications() {
+            try {
+                const response = await fetch('/api/applications');
+                const data = await response.json();
+                
+                // Update base directory field
+                document.getElementById('baseDir').value = data.base_dir;
+                
+                const select = document.getElementById('applications');
+                
+                // Clear existing options except "All Applications"
+                select.innerHTML = '<option value="all" selected>All Applications</option>';
+                
+                data.applications.forEach(app => {
+                    const option = document.createElement('option');
+                    option.value = app;
+                    option.textContent = app;
+                    select.appendChild(option);
+                });
+                
+                if (data.applications.length === 0) {
+                    showNotification('No applications found in the specified directory', 'error');
+                }
+            } catch (error) {
+                showNotification('Error loading applications: ' + error.message, 'error');
+            }
+        }
+
+        async function updateBaseDir() {
+            const baseDir = document.getElementById('baseDir').value.trim();
+            
+            if (!baseDir) {
+                showNotification('Please enter a base directory', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/set-base-dir', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ base_dir: baseDir })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to update base directory');
+                }
+                
+                // Update applications list
+                const select = document.getElementById('applications');
+                select.innerHTML = '<option value="all" selected>All Applications</option>';
+                
+                data.applications.forEach(app => {
+                    const option = document.createElement('option');
+                    option.value = app;
+                    option.textContent = app;
+                    select.appendChild(option);
+                });
+                
+                showNotification(`Base directory updated: ${data.applications.length} applications found`, 'success');
+                
+                // Clear any existing search results
+                clearResults();
+                
+            } catch (error) {
+                showNotification('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function performSearch() {
+            const keyword = document.getElementById('keyword').value.trim();
+            if (!keyword) {
+                showNotification('Please enter a valid search keyword', 'error');
+                return;
+            }
+
+            currentKeyword = keyword;
+            caseSensitive = document.getElementById('caseSensitive').checked;
+
+            const select = document.getElementById('applications');
+            const selectedApps = Array.from(select.selectedOptions).map(opt => opt.value);
+
+            if (selectedApps.length === 0) {
+                showNotification('Please select at least one application', 'error');
+                return;
+            }
+
+            // Show loading
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.style.display = 'block';
+            document.getElementById('results').innerHTML = '<div class="loading">Processing search request</div>';
+            document.getElementById('replaceSection').style.display = 'none';
+
+            try {
+                // Set timeout for fetch
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 120000); // 2 minutes timeout
+
+                const response = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        keyword: keyword,
+                        applications: selectedApps,
+                        case_sensitive: caseSensitive
+                    }),
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Search failed');
+                }
+
+                const data = await response.json();
+                console.log('Search results:', data);
+                
+                // Show warning if results were limited
+                if (data.warning) {
+                    showNotification(data.warning, 'error');
+                }
+                
+                searchResults = data.results;
+                currentPage = 1; // Reset to first page
+                displayResults();
+                
+                if (searchResults.length > 0) {
+                    document.getElementById('replaceSection').style.display = 'block';
+                    document.getElementById('exportBtn').style.display = 'inline-block';
+                    showNotification(`Found results in ${searchResults.length} application(s)`, 'success');
+                } else {
+                    showNotification('No results found', 'error');
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+                if (error.name === 'AbortError') {
+                    showNotification('Search timed out. Try selecting fewer applications or a more specific keyword.', 'error');
+                } else {
+                    showNotification('Search failed: ' + error.message, 'error');
+                }
+                document.getElementById('results').innerHTML = '<div class="no-results">Search failed. Check console for details.</div>';
+            }
+        }
+
+        function displayResults() {
+            const resultsDiv = document.getElementById('results');
+            const statsDiv = document.getElementById('stats');
+
+            if (searchResults.length === 0) {
+                resultsDiv.innerHTML = '<div class="no-results">No results found</div>';
+                statsDiv.innerHTML = '';
+                return;
+            }
+
+            // Flatten all files from all apps for pagination
+            let allFiles = [];
+            searchResults.forEach((app, appIndex) => {
+                app.files.forEach((file, fileIndex) => {
+                    allFiles.push({
+                        appIndex: appIndex,
+                        fileIndex: fileIndex,
+                        appName: app.application,
+                        file: file
+                    });
+                });
+            });
+
+            // Calculate stats
+            let totalFiles = allFiles.length;
+            let totalMatches = 0;
+            allFiles.forEach(item => {
+                totalMatches += item.file.match_count;
+            });
+
+            statsDiv.innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-label">Applications</div>
+                    <div class="stat-value">${searchResults.length}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Files</div>
+                    <div class="stat-value">${totalFiles}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Total Matches</div>
+                    <div class="stat-value">${totalMatches}</div>
+                </div>
+            `;
+
+            // Pagination
+            const totalPages = Math.ceil(totalFiles / itemsPerPage);
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const paginatedFiles = allFiles.slice(startIndex, endIndex);
+
+            // Display pagination controls
+            let paginationHtml = `
+                <div class="pagination-controls">
+                    <div class="pagination-info">
+                        Showing ${startIndex + 1}-${Math.min(endIndex, totalFiles)} of ${totalFiles} files
+                    </div>
+                    <div class="per-page-selector">
+                        <label>Files per page:</label>
+                        <select id="itemsPerPageSelect" onchange="changeItemsPerPage()">
+                            <option value="5" ${itemsPerPage === 5 ? 'selected' : ''}>5</option>
+                            <option value="10" ${itemsPerPage === 10 ? 'selected' : ''}>10</option>
+                            <option value="20" ${itemsPerPage === 20 ? 'selected' : ''}>20</option>
+                            <option value="50" ${itemsPerPage === 50 ? 'selected' : ''}>50</option>
+                            <option value="999999" ${itemsPerPage >= totalFiles ? 'selected' : ''}>All</option>
+                        </select>
+                    </div>
+                    <div class="pagination-buttons">
+                        <button class="page-btn" onclick="goToPage(1)" ${currentPage === 1 ? 'disabled' : ''}>First</button>
+                        <button class="page-btn" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>Previous</button>
+            `;
+
+            // Page numbers
+            const maxPageButtons = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxPageButtons / 2));
+            let endPage = Math.min(totalPages, startPage + maxPageButtons - 1);
+            
+            if (endPage - startPage < maxPageButtons - 1) {
+                startPage = Math.max(1, endPage - maxPageButtons + 1);
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                paginationHtml += `
+                    <button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>
+                `;
+            }
+
+            paginationHtml += `
+                        <button class="page-btn" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>Next</button>
+                        <button class="page-btn" onclick="goToPage(${totalPages})" ${currentPage === totalPages ? 'disabled' : ''}>Last</button>
+                    </div>
+                </div>
+            `;
+
+            // Display results
+            let html = paginationHtml;
+            
+            // Group paginated files by application
+            let currentApp = null;
+            let appHtml = '';
+            
+            paginatedFiles.forEach((item) => {
+                if (currentApp !== item.appName) {
+                    if (currentApp !== null) {
+                        html += `</div></div>`;
+                    }
+                    currentApp = item.appName;
+                    const appFilesOnPage = paginatedFiles.filter(f => f.appName === item.appName).length;
+                    html += `
+                        <div class="application-group">
+                            <div class="application-header" onclick="toggleApp(${item.appIndex})">
+                                <h3>${item.appName} (${appFilesOnPage} files on this page)</h3>
+                                <span class="toggle-icon" id="toggle-${item.appIndex}">▼</span>
+                            </div>
+                            <div id="app-content-${item.appIndex}">
+                    `;
+                }
+
+                const file = item.file;
+                html += `
+                    <div class="file-item">
+                        <div class="file-header">
+                            <div class="file-path">${file.file_path}</div>
+                            <span class="match-badge">${file.match_count} matches</span>
+                        </div>
+                `;
+
+                file.matches.forEach((match, matchIndex) => {
+                    const uniqueId = `${item.appIndex}-${item.fileIndex}-${matchIndex}`;
+                    const highlightedContent = highlightKeyword(match.line_content, currentKeyword, caseSensitive);
+                    
+                    html += `
+                        <div class="match-item match-item-clickable" ondblclick="openInVSCode('${file.full_path.replace(/\\/g, '\\\\')}', ${match.line_number}, ${match.column + 1})">
+                            <div class="match-header">
+                                <span class="line-number">Line ${match.line_number}</span>
+                                <input type="checkbox" class="match-checkbox" 
+                                       data-app="${item.appIndex}" 
+                                       data-file="${item.fileIndex}" 
+                                       data-match="${matchIndex}"
+                                       id="match-${uniqueId}"
+                                       onclick="event.stopPropagation()">
+                            </div>
+                            <div class="match-content">${highlightedContent}</div>
+                        </div>
+                    `;
+                });
+
+                html += `</div>`;
+            });
+
+            if (currentApp !== null) {
+                html += `</div></div>`;
+            }
+
+            // Add pagination at bottom too
+            html += paginationHtml;
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            displayResults();
+            // Scroll to top of results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function changeItemsPerPage() {
+            const select = document.getElementById('itemsPerPageSelect');
+            const newValue = parseInt(select.value);
+            console.log('Changing items per page from', itemsPerPage, 'to', newValue);
+            itemsPerPage = newValue;
+            currentPage = 1; // Reset to first page
+            displayResults();
+            showNotification(`Showing ${itemsPerPage === 999999 ? 'all' : itemsPerPage} files per page`, 'success');
+        }
+
+        function highlightKeyword(text, keyword, caseSensitive) {
+            const escapeHtml = (str) => {
+                return str.replace(/[&<>'"]/g, tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag]));
+            };
+
+            text = escapeHtml(text);
+            
+            const flags = caseSensitive ? 'g' : 'gi';
+            const regex = new RegExp(`(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, flags);
+            
+            return text.replace(regex, '<span class="highlight">$1</span>');
+        }
+
+        function toggleApp(index) {
+            const content = document.getElementById(`app-content-${index}`);
+            const icon = document.getElementById(`toggle-${index}`);
+            
+            if (content.classList.contains('collapsed')) {
+                content.classList.remove('collapsed');
+                icon.textContent = '▼';
+            } else {
+                content.classList.add('collapsed');
+                icon.textContent = '▶';
+            }
+        }
+
+        function selectAll() {
+            document.querySelectorAll('.match-checkbox').forEach(cb => cb.checked = true);
+        }
+
+        function deselectAll() {
+            document.querySelectorAll('.match-checkbox').forEach(cb => cb.checked = false);
+        }
+
+        async function performReplace() {
+            const replaceKeyword = document.getElementById('replaceKeyword').value;
+            if (replaceKeyword === '') {
+                showNotification('Please enter replacement text', 'error');
+                return;
+            }
+
+            // Collect selected matches
+            const selectedCheckboxes = document.querySelectorAll('.match-checkbox:checked');
+            if (selectedCheckboxes.length === 0) {
+                showNotification('Please select at least one match to replace', 'error');
+                return;
+            }
+
+            // Group by file
+            const fileReplacements = {};
+            
+            selectedCheckboxes.forEach(cb => {
+                const appIndex = parseInt(cb.dataset.app);
+                const fileIndex = parseInt(cb.dataset.file);
+                const matchIndex = parseInt(cb.dataset.match);
+                
+                const file = searchResults[appIndex].files[fileIndex];
+                const match = file.matches[matchIndex];
+                
+                if (!fileReplacements[file.full_path]) {
+                    fileReplacements[file.full_path] = {
+                        file_path: file.full_path,
+                        old_keyword: currentKeyword,
+                        new_keyword: replaceKeyword,
+                        case_sensitive: caseSensitive,
+                        line_numbers: []
+                    };
+                }
+                
+                fileReplacements[file.full_path].line_numbers.push(match.line_number);
+            });
+
+            const replacements = Object.values(fileReplacements);
+
+            if (!confirm(`Replace ${selectedCheckboxes.length} occurrence(s) in ${replacements.length} file(s)?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/replace', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ replacements })
+                });
+
+                const result = await response.json();
+                
+                if (result.success.length > 0) {
+                    showNotification(`Successfully replaced in ${result.success.length} file(s)`, 'success');
+                    // Re-run search to show updated results
+                    setTimeout(() => performSearch(), 1000);
+                }
+                
+                if (result.errors.length > 0) {
+                    showNotification(`Failed to replace in ${result.errors.length} file(s)`, 'error');
+                }
+            } catch (error) {
+                showNotification('Replace failed: ' + error.message, 'error');
+            }
+        }
+
+        function clearResults() {
+            document.getElementById('keyword').value = '';
+            document.getElementById('replaceKeyword').value = '';
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('replaceSection').style.display = 'none';
+            document.getElementById('exportBtn').style.display = 'none';
+            searchResults = [];
+            currentKeyword = '';
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        async function openInVSCode(filePath, lineNumber, column) {
+            try {
+                const response = await fetch('/api/open-in-vscode', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        file_path: filePath,
+                        line_number: lineNumber,
+                        column: column
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showNotification(result.message, 'success');
+                } else {
+                    showNotification(result.error || 'Failed to open file', 'error');
+                }
+            } catch (error) {
+                console.error('Error opening file in VS Code:', error);
+                showNotification('Failed to open file in VS Code', 'error');
+            }
+        }
+
+        // ===== TAB SWITCHING =====
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            if (tabName === 'files') {
+                document.getElementById('filesTab').classList.add('active');
+            } else if (tabName === 'database') {
+                document.getElementById('databaseTab').classList.add('active');
+            }
+        }
+
+        // ===== DATABASE FUNCTIONS =====
+        function loadDbSettings() {
+            // Load saved database settings from localStorage
+            const dbServer = localStorage.getItem('dbServer');
+            const dbName = localStorage.getItem('dbName');
+            const useWindowsAuth = localStorage.getItem('useWindowsAuth');
+
+            if (dbServer) document.getElementById('dbServer').value = dbServer;
+            if (dbName) document.getElementById('dbName').value = dbName;
+            if (useWindowsAuth !== null) {
+                document.getElementById('useWindowsAuth').checked = useWindowsAuth === 'true';
+                toggleAuthFields();
+            }
+        }
+
+        function toggleAuthFields() {
+            const useWindowsAuth = document.getElementById('useWindowsAuth').checked;
+            document.getElementById('sqlAuthFields').style.display = useWindowsAuth ? 'none' : 'block';
+        }
+
+        async function testDatabaseConnection() {
+            const server = document.getElementById('dbServer').value.trim();
+            const database = document.getElementById('dbName').value.trim();
+            const useWindowsAuth = document.getElementById('useWindowsAuth').checked;
+            const username = document.getElementById('dbUsername').value.trim();
+            const password = document.getElementById('dbPassword').value;
+
+            if (!server || !database) {
+                showNotification('Please enter server and database name', 'error');
+                return;
+            }
+
+            if (!useWindowsAuth && !username) {
+                showNotification('Please enter username for SQL authentication', 'error');
+                return;
+            }
+
+            // Save to localStorage
+            localStorage.setItem('dbServer', server);
+            localStorage.setItem('dbName', database);
+            localStorage.setItem('useWindowsAuth', useWindowsAuth);
+
+            const statusDiv = document.getElementById('dbConnectionStatus');
+            statusDiv.style.display = 'block';
+            statusDiv.innerHTML = '<div class="loading">Testing connection...</div>';
+
+            try {
+                const response = await fetch('/api/database/test-connection', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        server: server,
+                        database: database,
+                        username: username,
+                        password: password,
+                        use_windows_auth: useWindowsAuth
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    isDbConnected = true;
+                    statusDiv.innerHTML = `
+                        <div class="connection-status connected">
+                            <span class="connection-status-dot"></span>
+                            <span>Connected to ${result.database}</span>
+                        </div>
+                    `;
+                    document.getElementById('dbSearchSection').style.display = 'block';
+                    showNotification('Database connection successful!', 'success');
+                } else {
+                    isDbConnected = false;
+                    statusDiv.innerHTML = `
+                        <div class="connection-status disconnected">
+                            <span class="connection-status-dot"></span>
+                            <span>Connection failed: ${result.error}</span>
+                        </div>
+                    `;
+                    showNotification('Connection failed: ' + result.error, 'error');
+                }
+            } catch (error) {
+                isDbConnected = false;
+                statusDiv.innerHTML = `
+                    <div class="connection-status disconnected">
+                        <span class="connection-status-dot"></span>
+                        <span>Error: ${error.message}</span>
+                    </div>
+                `;
+                showNotification('Connection error: ' + error.message, 'error');
+            }
+        }
+
+        function clearDbConnection() {
+            document.getElementById('dbServer').value = '';
+            document.getElementById('dbName').value = '';
+            document.getElementById('dbUsername').value = '';
+            document.getElementById('dbPassword').value = '';
+            document.getElementById('useWindowsAuth').checked = true;
+            document.getElementById('dbConnectionStatus').style.display = 'none';
+            document.getElementById('dbSearchSection').style.display = 'none';
+            toggleAuthFields();
+            isDbConnected = false;
+            localStorage.removeItem('dbServer');
+            localStorage.removeItem('dbName');
+            localStorage.removeItem('useWindowsAuth');
+            showNotification('Connection cleared', 'success');
+        }
+
+        function toggleAllDbObjects() {
+            const checkAll = document.getElementById('searchAllObjects').checked;
+            document.querySelectorAll('.db-object-checkbox').forEach(cb => {
+                cb.checked = false;
+                cb.disabled = checkAll;
+            });
+        }
+
+        async function performDatabaseSearch() {
+            if (!isDbConnected) {
+                showNotification('Please connect to database first', 'error');
+                return;
+            }
+
+            const keyword = document.getElementById('dbKeyword').value.trim();
+            if (!keyword) {
+                showNotification('Please enter a search keyword', 'error');
+                return;
+            }
+
+            dbCurrentKeyword = keyword;
+            dbCaseSensitive = document.getElementById('dbCaseSensitive').checked;
+
+            // Determine search types
+            let searchTypes = ['all'];
+            if (!document.getElementById('searchAllObjects').checked) {
+                searchTypes = [];
+                if (document.getElementById('searchStoredProcs').checked) searchTypes.push('stored_procedures');
+                if (document.getElementById('searchViews').checked) searchTypes.push('views');
+                if (document.getElementById('searchFunctions').checked) searchTypes.push('functions');
+                if (document.getElementById('searchTriggers').checked) searchTypes.push('triggers');
+                if (document.getElementById('searchTableColumns').checked) searchTypes.push('table_columns');
+
+                if (searchTypes.length === 0) {
+                    showNotification('Please select at least one object type', 'error');
+                    return;
+                }
+            }
+
+            const resultsSection = document.getElementById('dbResultsSection');
+            resultsSection.style.display = 'block';
+            document.getElementById('dbResults').innerHTML = '<div class="loading">Searching database objects...</div>';
+            document.getElementById('dbReplaceSection').style.display = 'none';
+
+            try {
+                const response = await fetch('/api/database/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        keyword: keyword,
+                        case_sensitive: dbCaseSensitive,
+                        search_types: searchTypes
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Search failed');
+                }
+
+                const data = await response.json();
+                console.log('Database search results:', data);
+
+                dbSearchResults = data.results;
+                displayDatabaseResults();
+
+                if (data.total_matches > 0) {
+                    document.getElementById('dbReplaceSection').style.display = 'block';
+                    document.getElementById('exportDbBtn').style.display = 'inline-block';
+                    showNotification(`Found ${data.total_matches} database objects with matches`, 'success');
+                } else {
+                    showNotification('No results found in database', 'error');
+                }
+            } catch (error) {
+                console.error('Database search error:', error);
+                showNotification('Search failed: ' + error.message, 'error');
+                document.getElementById('dbResults').innerHTML = '<div class="no-results">Search failed. Check console for details.</div>';
+            }
+        }
+
+        function displayDatabaseResults() {
+            const resultsDiv = document.getElementById('dbResults');
+            const statsDiv = document.getElementById('dbStats');
+
+            // Calculate totals
+            let totalObjects = 0;
+            let totalMatches = 0;
+            const objectTypes = ['stored_procedures', 'views', 'functions', 'triggers', 'table_columns'];
+
+            objectTypes.forEach(type => {
+                if (dbSearchResults[type]) {
+                    totalObjects += dbSearchResults[type].length;
+                    dbSearchResults[type].forEach(obj => {
+                        totalMatches += obj.match_count || 0;
+                    });
+                }
+            });
+
+            if (totalObjects === 0) {
+                resultsDiv.innerHTML = '<div class="no-results">No results found</div>';
+                statsDiv.innerHTML = '';
+                return;
+            }
+
+            // Display stats
+            const server = localStorage.getItem('dbServer') || 'Unknown';
+            const database = localStorage.getItem('dbName') || 'Unknown';
+
+            statsDiv.innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-label">Database</div>
+                    <div class="stat-value" style="font-size: 18px;">${database}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Objects Found</div>
+                    <div class="stat-value">${totalObjects}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Total Matches</div>
+                    <div class="stat-value">${totalMatches}</div>
+                </div>
+            `;
+
+            // Display results by type
+            let html = '';
+
+            const typeLabels = {
+                'stored_procedures': 'Stored Procedures',
+                'views': 'Views',
+                'functions': 'Functions',
+                'triggers': 'Triggers',
+                'table_columns': 'Tables & Columns'
+            };
+
+            objectTypes.forEach(type => {
+                const objects = dbSearchResults[type];
+                if (objects && objects.length > 0) {
+                    html += `
+                        <div class="application-group">
+                            <div class="application-header" onclick="toggleDbType('${type}')">
+                                <h3>${typeLabels[type]} (${objects.length} objects)</h3>
+                                <span class="toggle-icon" id="toggle-db-${type}">▼</span>
+                            </div>
+                            <div id="db-content-${type}">
+                    `;
+
+                    objects.forEach((obj, objIndex) => {
+                        html += `
+                            <div class="file-item">
+                                <div class="file-header">
+                                    <div class="file-path">
+                                        <span class="db-object-type">${obj.object_type}</span>
+                                        ${obj.full_name || obj.name}
+                                    </div>
+                                    <span class="match-badge">${obj.match_count || 0} matches</span>
+                                </div>
+                        `;
+
+                        if (obj.matches) {
+                            obj.matches.forEach((match, matchIndex) => {
+                                const uniqueId = `db-${type}-${objIndex}-${matchIndex}`;
+                                const highlightedContent = highlightKeyword(match.line_content, dbCurrentKeyword, dbCaseSensitive);
+
+                                html += `
+                                    <div class="match-item">
+                                        <div class="match-header">
+                                            <span class="line-number">Line ${match.line_number}</span>
+                                            <input type="checkbox" class="db-match-checkbox" 
+                                                   data-type="${type}"
+                                                   data-schema="${obj.schema}"
+                                                   data-name="${obj.name}"
+                                                   data-object-type="${obj.object_type}"
+                                                   id="${uniqueId}">
+                                        </div>
+                                        <div class="match-content">${highlightedContent}</div>
+                                    </div>
+                                `;
+                            });
+                        } else if (obj.columns) {
+                            // Display matching columns
+                            obj.columns.forEach((col, colIndex) => {
+                                const uniqueId = `db-${type}-${objIndex}-${colIndex}`;
+                                html += `
+                                    <div class="match-item">
+                                        <div class="match-header">
+                                            <span class="line-number">Column: ${col.column_name} (${col.data_type})</span>
+                                            <input type="checkbox" class="db-match-checkbox" 
+                                                   data-type="${type}"
+                                                   data-schema="${obj.schema}"
+                                                   data-name="${obj.name}"
+                                                   data-object-type="${obj.object_type}"
+                                                   id="${uniqueId}"
+                                                   disabled
+                                                   title="Column rename requires manual ALTER TABLE">
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                        }
+
+                        html += `</div>`;
+                    });
+
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function toggleDbType(type) {
+            const content = document.getElementById(`db-content-${type}`);
+            const icon = document.getElementById(`toggle-db-${type}`);
+
+            if (content.classList.contains('collapsed')) {
+                content.classList.remove('collapsed');
+                icon.textContent = '▼';
+            } else {
+                content.classList.add('collapsed');
+                icon.textContent = '▶';
+            }
+        }
+
+        function selectAllDb() {
+            document.querySelectorAll('.db-match-checkbox:not(:disabled)').forEach(cb => cb.checked = true);
+        }
+
+        function deselectAllDb() {
+            document.querySelectorAll('.db-match-checkbox').forEach(cb => cb.checked = false);
+        }
+
+        async function performDatabaseReplace() {
+            const replaceKeyword = document.getElementById('dbReplaceKeyword').value.trim();
+            if (!replaceKeyword) {
+                showNotification('Please enter replacement text', 'error');
+                return;
+            }
+
+            const selectedCheckboxes = document.querySelectorAll('.db-match-checkbox:checked');
+            if (selectedCheckboxes.length === 0) {
+                showNotification('Please select at least one object to replace', 'error');
+                return;
+            }
+
+            // Group by unique object
+            const uniqueObjects = new Map();
+            selectedCheckboxes.forEach(cb => {
+                const key = `${cb.dataset.schema}.${cb.dataset.name}`;
+                if (!uniqueObjects.has(key)) {
+                    uniqueObjects.set(key, {
+                        object_type: cb.dataset.objectType,
+                        schema: cb.dataset.schema,
+                        name: cb.dataset.name
+                    });
+                }
+            });
+
+            const replacements = Array.from(uniqueObjects.values());
+            const server = localStorage.getItem('dbServer') || 'Unknown';
+            const database = localStorage.getItem('dbName') || 'Unknown';
+
+            // First warning
+            if (!confirm(`⚠️ DATABASE REPLACEMENT WARNING ⚠️\n\nYou are about to modify ${replacements.length} database object(s) in:\n\nServer: ${server}\nDatabase: ${database}\n\nObjects will be dropped and recreated.\nThis operation cannot be easily undone!\n\nHave you backed up your database?`)) {
+                return;
+            }
+
+            // Second confirmation
+            if (!confirm(`⚠️ FINAL CONFIRMATION ⚠️\n\nAre you ABSOLUTELY SURE you want to replace:\n\n"${dbCurrentKeyword}" → "${replaceKeyword}"\n\nin ${replacements.length} database object(s)?\n\nClick OK to proceed or Cancel to abort.`)) {
+                showNotification('Database replacement cancelled', 'success');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/database/replace', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        old_keyword: dbCurrentKeyword,
+                        new_keyword: replaceKeyword,
+                        case_sensitive: dbCaseSensitive,
+                        replacements: replacements
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success && result.success.length > 0) {
+                    showNotification(`Successfully replaced in ${result.success.length} object(s)`, 'success');
+                    // Re-run search
+                    setTimeout(() => performDatabaseSearch(), 1000);
+                }
+
+                if (result.errors && result.errors.length > 0) {
+                    let errorMsg = `Failed to replace in ${result.errors.length} object(s):\n`;
+                    result.errors.slice(0, 3).forEach(err => {
+                        errorMsg += `\n- ${err.object}: ${err.error}`;
+                    });
+                    showNotification(errorMsg, 'error');
+                }
+            } catch (error) {
+                showNotification('Replace failed: ' + error.message, 'error');
+            }
+        }
+
+        function clearDbResults() {
+            document.getElementById('dbKeyword').value = '';
+            document.getElementById('dbReplaceKeyword').value = '';
+            document.getElementById('dbResultsSection').style.display = 'none';
+            document.getElementById('dbReplaceSection').style.display = 'none';
+            document.getElementById('exportDbBtn').style.display = 'none';
+            dbSearchResults = {};
+            dbCurrentKeyword = '';
+        }
+
+        // ===== EXPORT FUNCTIONS =====
+        function showExportOptions() {
+            const modal = document.getElementById('exportModal');
+            modal.style.display = 'flex';
+        }
+
+        function closeExportModal() {
+            document.getElementById('exportModal').style.display = 'none';
+        }
+
+        function showDbExportOptions() {
+            const modal = document.getElementById('dbExportModal');
+            modal.style.display = 'flex';
+        }
+
+        function closeDbExportModal() {
+            document.getElementById('dbExportModal').style.display = 'none';
+        }
+
+        function exportResults(format) {
+            if (searchResults.length === 0) {
+                showNotification('No results to export', 'error');
+                return;
+            }
+
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
+            const filename = `search-results-${timestamp}.${format}`;
+
+            if (format === 'csv') {
+                exportToCSV(searchResults, filename);
+            } else if (format === 'json') {
+                exportToJSON(searchResults, filename);
+            }
+
+            closeExportModal();
+            showNotification(`Exported results as ${format.toUpperCase()}`, 'success');
+        }
+
+        function exportToCSV(results, filename) {
+            let csv = 'Application,File Path,Line Number,Match Content,Total Matches in File\n';
+
+            results.forEach(app => {
+                app.files.forEach(file => {
+                    file.matches.forEach(match => {
+                        const escapedContent = `"${match.line_content.replace(/"/g, '""').trim()}"`;  
+                        csv += `"${app.application}","${file.file_path}",${match.line_number},${escapedContent},${file.match_count}\n`;
+                    });
+                });
+            });
+
+            downloadFile(csv, filename, 'text/csv');
+        }
+
+        function exportToJSON(results, filename) {
+            const exportData = {
+                exported_at: new Date().toISOString(),
+                search_keyword: currentKeyword,
+                case_sensitive: caseSensitive,
+                total_applications: results.length,
+                total_files: results.reduce((sum, app) => sum + app.files.length, 0),
+                total_matches: results.reduce((sum, app) => 
+                    sum + app.files.reduce((fileSum, file) => fileSum + file.match_count, 0), 0),
+                results: results
+            };
+
+            const json = JSON.stringify(exportData, null, 2);
+            downloadFile(json, filename, 'application/json');
+        }
+
+        function exportDbResults(format) {
+            if (Object.keys(dbSearchResults).length === 0) {
+                showNotification('No results to export', 'error');
+                return;
+            }
+
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
+            const filename = `db-search-results-${timestamp}.${format}`;
+
+            if (format === 'csv') {
+                exportDbToCSV(dbSearchResults, filename);
+            } else if (format === 'json') {
+                exportDbToJSON(dbSearchResults, filename);
+            }
+
+            closeDbExportModal();
+            showNotification(`Exported database results as ${format.toUpperCase()}`, 'success');
+        }
+
+        function exportDbToCSV(results, filename) {
+            let csv = 'Object Type,Schema,Name,Full Name,Line Number,Match Content,Total Matches\n';
+
+            const objectTypes = ['stored_procedures', 'views', 'functions', 'triggers', 'table_columns'];
+
+            objectTypes.forEach(type => {
+                const objects = results[type];
+                if (objects) {
+                    objects.forEach(obj => {
+                        if (obj.matches) {
+                            obj.matches.forEach(match => {
+                                const escapedContent = `"${match.line_content.replace(/"/g, '""').trim()}"`;
+                                csv += `"${obj.object_type}","${obj.schema || ''}","${obj.name}","${obj.full_name || ''}",${match.line_number},${escapedContent},${obj.match_count}\n`;
+                            });
+                        } else if (obj.columns) {
+                            // For table/column matches
+                            obj.columns.forEach(col => {
+                                csv += `"${obj.object_type}","${obj.schema}","${obj.name}","${obj.full_name || ''}",N/A,"Column: ${col.column_name} (${col.data_type})",${obj.match_count}\n`;
+                            });
+                        } else {
+                            // Object name match only
+                            csv += `"${obj.object_type}","${obj.schema || ''}","${obj.name}","${obj.full_name || ''}",N/A,"Object name matches",${obj.match_count || 1}\n`;
+                        }
+                    });
+                }
+            });
+
+            downloadFile(csv, filename, 'text/csv');
+        }
+
+        function exportDbToJSON(results, filename) {
+            const server = localStorage.getItem('dbServer') || 'Unknown';
+            const database = localStorage.getItem('dbName') || 'Unknown';
+
+            const exportData = {
+                exported_at: new Date().toISOString(),
+                server: server,
+                database: database,
+                search_keyword: dbCurrentKeyword,
+                case_sensitive: dbCaseSensitive,
+                results: results
+            };
+
+            const json = JSON.stringify(exportData, null, 2);
+            downloadFile(json, filename, 'application/json');
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
